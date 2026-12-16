@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the software and include the Git commit used for your experiment."
+title: "PrefixAtlas"
+type: software
+authors:
+  - name: "risingcw"
+    website: "https://github.com/risingcw"
+repository-code: "https://github.com/risingcw/PrefixAtlas"
+license: MIT
+keywords:
+  - inference
+  - prefix caching
+  - GPU benchmarks
+  - education

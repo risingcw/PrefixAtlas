@@ -19,11 +19,12 @@ jobs:
           python-version: '3.12'
       - name: Install test client
         run: python -m pip install -r requirements.txt
-      - name: Build native verifier and run CPU tests
-        run: make check
-      - name: Confirm the published chart and estimates
-        run: |
-          python draw_snapshot.py
-          git diff --exit-code -- assets/classroom.svg
-          python prefixatlas.py kv > "$RUNNER_TEMP/kv.csv"
-          diff -u kv-estimates.csv "$RUNNER_TEMP/kv.csv"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Python, C, C++, SQLite, Go, JavaScript and data fixtures
+        run: make verify

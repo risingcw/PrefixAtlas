@@ -1,12 +1,50 @@
-![PrefixAtlas — When does prefix reuse change which GPU costs less? An analytical estimate of prompt KV storage.](prefixatlas.svg)
+<p align="center">
+  <img src="assets/brand/prefixatlas.png" width="136" alt="PrefixAtlas logo">
+</p>
+<h1 align="center">PrefixAtlas</h1>
+<p align="center"><strong>Shared context for affordable AI inference</strong></p>
+<p align="center">
+  <a href="https://github.com/risingcw/PrefixAtlas/actions/workflows/cpu-checks.yml"><img alt="CPU verification" src="https://github.com/risingcw/PrefixAtlas/actions/workflows/cpu-checks.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-106d69"></a>
+  <a href="native/README.md"><img alt="C11 and C++17" src="https://img.shields.io/badge/native-C11%20%2F%20C%2B%2B17-354977"></a>
+  <a href="docs/README.zh-CN.md"><img alt="简体中文" src="https://img.shields.io/badge/docs-简体中文-5345a4"></a>
+</p>
+<p align="center">
+  <a href="#quickstart"><b>Quickstart</b></a> ·
+  <a href="web/README.md"><b>Offline lab</b></a> ·
+  <a href="RUNBOOK.md"><b>GPU guide</b></a> ·
+  <a href="METHODS.md"><b>Methods</b></a> ·
+  <a href="CONTRIBUTING.md"><b>Contribute</b></a> ·
+  <a href="docs/README.zh-CN.md"><b>简体中文</b></a>
+</p>
 
-# PrefixAtlas
+**Should a school rent a 4090 or a 5090 for an AI tutor?** The answer depends on the price, how long readers can wait and how much of the same book they read. PrefixAtlas connects three questions that often get tested separately.
 
-**How many people can use a local AI tutor on a fixed computing budget?** PrefixAtlas studies one part of that question. When readers ask different questions about the same text, an inference server can reuse the computation for the pages they share. We measure when that reuse changes which GPU a school, library or research group should rent.
+| Question | Start here |
+| --- | --- |
+| How much prompt memory could identical passages save? | [Count shared blocks](#sixteen-readers-one-textbook) |
+| How much reuse survives when the cache fills up? | [Replay a bounded cache](#what-eviction-changes) |
+| Which GPU meets a latency target at a lower cost? | [Compare paired runs](#from-blocks-to-a-rental-decision) |
 
-[Reproduce the example](#run-the-audit) · [Lium GPU runbook](RUNBOOK.md#lium) · [Compute budget](#why-the-study-needs-gpu-time) · [Methods](METHODS.md) · [MIT](LICENSE)
+[![Interactive cache lab with 16 readers and four document groups](assets/cache-lab.png)](web/README.md)
 
-### Cloud deployment targets
+## Quickstart
+
+**In a browser** · [Download the source ZIP](https://github.com/risingcw/PrefixAtlas/archive/refs/heads/main.zip), extract it and open `web/index.html`. Try changing the number of documents from four to eight. Then double the cache capacity. Switch to **GPU pricing** to test an hourly quote against a latency limit.
+
+**In a terminal** · Reproduce the published classroom data and try the cost calculation with Python 3.11 or 3.12. The commands below use the standard library. They make no cloud reservations.
+
+```bash
+git clone https://github.com/risingcw/PrefixAtlas.git
+cd PrefixAtlas
+python3 reuse.py --check
+python3 prefixatlas.py parity 0.40 100 175
+python3 analysis/summarize.py examples/synthetic-cross.csv
+```
+
+> **What is verified?** The CPU suite checks the block counts, cache simulation, pricing logic and reporting code. The CUDA verifier compiled for Ampere, Ada and Blackwell. GPU execution and live rental comparisons are pending. The lab's price examples are illustrative.
+
+## Cloud deployment targets
 
 <table>
 <tr>
@@ -17,8 +55,6 @@
 </table>
 
 **[Lium](https://lium.io/)** is the proposed platform for the primary RTX 4090 and RTX 5090 study. The three cloud profiles above support replication on existing VMs. Their launch commands have been tested in preview mode. Logos identify deployment targets only. No sponsorship or endorsement is claimed.
-
-> **Current evidence** — 25 local tests passed. Two independent CPU algorithms agree on all five classroom scenarios. The CUDA verifier compiles for Ampere, Ada and Blackwell. GPU execution, inference speeds and rental savings remain unverified.
 
 ## Sixteen readers, one textbook
 
@@ -40,6 +76,38 @@ Imagine a class working through an open textbook. Each of 16 prompts starts with
 
 The block counts come from synthetic token sequences. GiB values are analytical estimates for FP16 key/value data at the prompt boundary. Model weights, generated tokens, workspace, eviction and allocator reserves affect real memory use. A server can reserve the same VRAM pool in every case.
 
+## What eviction changes
+
+A repeated passage helps only if its blocks are still in memory. The [Go simulator](tools/cachetrace/README.md) reads a sequence of 16 prompts in round-robin order and evicts the least recently used block when the cache is full.
+
+| Reading groups | Potential saving in the snapshot | Simulated hits at 2,048 blocks | Simulated hits at 4,096 blocks |
+| ---: | ---: | ---: | ---: |
+| 4 | 56.25% | 56.25% | 56.25% |
+| 8 | 37.50% | 0% | 37.50% |
+
+Each request touches 512 blocks. With eight groups, 4,095 other distinct blocks are touched before the same document block appears again. At 2,048 slots the reader has to start over. At 4,096 slots the block survives.
+
+```bash
+(cd tools/cachetrace && go run . -blocks 2048)
+(cd tools/cachetrace && go run . -blocks 4096)
+```
+
+This serial, cold-start model has no pinned requests or decode tokens. The [saved trace](data/cachetrace.csv) and [interactive calculator](web/README.md) give a simple hypothesis to test under real scheduling.
+
+## Code and reproducibility
+
+| Area | Implementation | Local check |
+| --- | --- | --- |
+| Workload and model serving | [Python](measure.py) · deterministic prompts and streaming measurements | `make check` |
+| Independent block audit | [C](native/prefix.c) and [C++](native/audit.cpp) · sorted prefix comparison | `make audit` |
+| Parallel verification | [CUDA](native/neighbors.cu) · compare GPU results with the C reference | `make check-cuda` |
+| Bounded cache | [Go](tools/cachetrace/main.go) · exact LRU trace | `make check-go` |
+| Offline lab | [HTML](web/index.html), [CSS](web/style.css) and [JavaScript](web/model.js) · memory and cost calculators | `make check-web` |
+| Experiment summaries | [SQLite](analysis/choices.sql) · paired transitions by host and workload | [Run an example](analysis/README.md) |
+| Existing cloud VMs | [Bash](cloud.sh) · Docker launch previews | [Cloud guide](RUNBOOK.md#aws-azure-and-google-cloud) |
+
+Run `make verify` with [the CPU prerequisites](CONTRIBUTING.md) to check all non-GPU calculations, including the published CSVs and chart.
+
 ## Why this matters
 
 An institution with a small computing budget needs to know how many simultaneous questions it can serve before students start waiting. An hourly GPU price alone cannot answer that. Neither can a peak tokens-per-second number measured on unrelated prompts.
@@ -50,7 +118,7 @@ An institution with a small computing budget needs to know how many simultaneous
 
 Our long-term goal is a public resource for planning affordable inference. A reader should be able to check the input distribution, reproduce the calculation and see where the evidence ends. The classroom example uses no student data. It makes no claim about learning outcomes.
 
-## Run the audit
+## Build and test locally
 
 With Python 3.11 or 3.12, run the following from the repository root. These commands need no cloud account, GPU or third-party Python package.
 
@@ -77,17 +145,6 @@ A CUDA 12.8+ toolkit with support for the target architectures is needed for the
 make cuda
 make check-cuda
 ```
-
-### How the implementations cross-check each other
-
-| Component | Responsibility |
-| --- | --- |
-| [Python workload generator](design.py) | Build deterministic requests, vary document count and preserve the per-reader suffix. |
-| [Python reference](reuse.py) | Count distinct paths in a prefix tree. A block inherits the identity of its parent. |
-| [C11 reference](native/prefix.c) | Compare complete token blocks and stop at the first difference. |
-| [C++17 auditor](native/audit.cpp) | Sort rows lexicographically and count how many new blocks each row contributes. |
-| [CUDA verifier](native/neighbors.cu) | Find each adjacent pair’s earliest mismatch in parallel and check every count against C. |
-| [Python serving harness](measure.py) | Replay the same request bodies against vLLM, validate streamed usage and compare prices. |
 
 The native auditor operates on a fixed snapshot. The serving harness measures a live request stream. The CUDA verifier is a separate correctness check and does not modify vLLM.
 
@@ -152,8 +209,14 @@ A cell ends after 512 requests or 15 minutes, whichever comes first. The full ce
 
 We welcome reproductions with matching digests and a short description of the hardware. Keep raw operator logs, addresses, credentials and private text off public issue threads.
 
+## Contribute a result
+
+[Report a reproduction](https://github.com/risingcw/PrefixAtlas/issues/new?template=reproduction.yml) · [Report a bug](https://github.com/risingcw/PrefixAtlas/issues/new?template=bug.yml) · [Development guide](CONTRIBUTING.md) · [Cite the software](CITATION.cff)
+
+Include the Git revision, model hash, anonymous host slot and exact workload digest. A trace showing no benefit from caching is as useful as a speedup. To compare repetitions, pass the output of `prefixatlas.py cross` to the [SQLite summary tool](analysis/README.md).
+
 ### Funding and attribution
 
 PrefixAtlas is an independent open-source project by [risingcw](https://github.com/risingcw). We are seeking GPU time for the paired RTX study. If [Lium](https://lium.io/) provides compute, this README, the published tables and each funded release will identify the supported runs and link to Lium.
 
-Project code is available under the [MIT license](LICENSE). [Provider icons and attribution](assets/providers/README.md) are documented separately.
+The [PrefixAtlas logo](assets/brand/prefixatlas.png) folds repeated pages into a single P. Project code is available under the [MIT license](LICENSE). [Provider icons and attribution](assets/providers/README.md) are documented separately.

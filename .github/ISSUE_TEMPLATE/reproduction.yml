@@ -1,0 +1,41 @@
+name: Benchmark reproduction
+description: Share an independent run or a result that differs from the published data.
+title: "[Reproduction] "
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic input and sanitized results. Omit host addresses, rental identifiers, raw server logs and credentials.
+  - type: dropdown
+    id: path
+    attributes:
+      label: Implementation
+      options:
+        - CPU snapshot
+        - Serial LRU simulation
+        - CUDA verification
+        - GPU serving
+        - Offline lab
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and revisions
+      description: Include the project commit and relevant model, compiler, driver or runtime versions.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction commands
+      description: Include the workload digest and document count when available.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Measurements and limitations
+      description: Include both cache settings, timeouts and failure counts for hardware comparisons.
+    validations:
+      required: true

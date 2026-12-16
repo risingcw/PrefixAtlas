@@ -26,3 +26,17 @@ check: all
 	$(PYTHON) reuse.py --backend cpu --check
 check-cuda: cuda
 	$(PYTHON) reuse.py --backend cuda --check
+
+.PHONY: check-go check-web verify
+check-go: | build
+	cd tools/cachetrace && go test ./...
+	cd tools/cachetrace && go run . > ../../build/cachetrace.csv
+	diff -u data/cachetrace.csv build/cachetrace.csv
+
+check-web:
+	node --test web/model.test.js
+
+verify: check check-go check-web
+	$(PYTHON) prefixatlas.py kv > build/kv-estimates.csv
+	diff -u kv-estimates.csv build/kv-estimates.csv
+	$(PYTHON) -c 'from draw_snapshot import chart, ROOT; import sys; sys.exit(int(chart() != (ROOT/"assets/classroom.svg").read_text()))'

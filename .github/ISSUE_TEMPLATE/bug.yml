@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a build issue or unexpected result using a small synthetic input.
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Commit and environment
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Shortest reproduction
+      description: Remove credentials, private material and machine addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: Expected and actual output
+    validations:
+      required: true

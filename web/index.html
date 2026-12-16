@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PrefixAtlas · Cache lab</title>
+  <link rel="icon" href="../assets/brand/prefixatlas.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><img src="../assets/brand/prefixatlas.png" width="43" height="43" alt="">PrefixAtlas</div>
+    <nav aria-label="Lab views"><button id="memoryTab" aria-pressed="true" aria-controls="memory">Cache lab</button><button id="priceTab" aria-pressed="false" aria-controls="price">GPU pricing</button></nav>
+    <a href="https://github.com/risingcw/PrefixAtlas" class="repo">GitHub ↗</a>
+  </div></header>
+  <main class="wrap">
+    <section id="memory">
+      <p class="eyebrow">01 &nbsp; / &nbsp; CLASSROOM SIMULATION</p>
+      <h1>How much can 16 readers share?</h1>
+      <p class="intro">Give each reader 8,192 tokens. Change how much they read in common.</p>
+      <div class="layout">
+        <form id="config" class="panel">
+          <div class="row"><h2>Workload</h2><button type="reset">Reset ↺</button></div>
+          <fieldset><legend>Qwen3 model</legend>
+            <div class="switch">
+              <label><input type="radio" name="model" value="8"><span>8B</span></label>
+              <label><input type="radio" name="model" value="14" checked><span>14B</span></label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Distinct documents</legend>
+            <div class="switch">
+              <label><input type="radio" name="docs" value="1"><span>1</span></label>
+              <label><input type="radio" name="docs" value="2"><span>2</span></label>
+              <label><input type="radio" name="docs" value="4" checked><span>4</span></label>
+              <label><input type="radio" name="docs" value="8"><span>8</span></label>
+              <label><input type="radio" name="docs" value="16"><span>16</span></label>
+            </div>
+          </fieldset>
+          <label for="shared" class="row">Document share <output id="fraction" for="shared"></output></label>
+          <input id="shared" type="range" name="shared" min="0" max="7" value="6" step="1">
+          <div class="ends"><span>0%</span><span>87.5%</span></div>
+          <label for="blocks" class="row">LRU capacity <output id="capacity" for="blocks"></output></label>
+          <input id="blocks" type="range" name="blocks" min="0" max="8192" value="2048" step="128">
+          <div class="ends"><span>0 blocks</span><span>8,192</span></div>
+        </form>
+        <section class="viz" aria-label="Simulation results">
+          <div class="row"><h2>Prompt memory</h2><span class="tag">FP16 KV</span></div>
+          <div class="metrics" aria-live="polite">
+            <div>Ideal storage<strong id="gib"></strong></div>
+            <div>Space saved<strong id="saved"></strong></div>
+            <div>LRU hit rate<strong id="hits"></strong></div>
+          </div>
+          <div class="grid" id="grid" role="img"></div>
+          <div class="key"><span>Individual text</span><span>Document copies</span><span>Space saved</span></div>
+          <div id="explain" class="explain"></div>
+        </section>
+      </div>
+      <p class="note">Each tile represents 64 blocks of 16 tokens. Ideal sharing counts distinct prompt blocks. The hit rate models one serial LRU pass. Both exclude decoding, model weights and scheduler effects.</p>
+    </section>
+    <section id="price" hidden>
+      <p class="eyebrow">02 &nbsp; / &nbsp; RENTAL CALCULATOR</p>
+      <h1>When is a 5090 worth the premium?</h1>
+      <p class="intro">Start with illustrative values, then enter your own matched measurements.</p>
+      <div class="layout pricing">
+        <form id="prices" class="panel">
+          <div class="row"><h2>Inputs</h2><button type="reset">Reset ↺</button></div>
+          <div class="pairs">
+            <span></span><b>4090</b><b>5090</b>
+            <span>USD / hour</span>
+            <input aria-label="4090 USD per hour" name="a" type="number" step="any" min="0.000001" value="0.40" required>
+            <input aria-label="5090 USD per hour" name="b" type="number" step="any" min="0.000001" value="0.70" required>
+            <span>Tokens / sec</span>
+            <input aria-label="4090 output tokens per second" name="x" type="number" step="any" min="0.000001" value="100" required>
+            <input aria-label="5090 output tokens per second" name="y" type="number" step="any" min="0.000001" value="155" required>
+            <span>p95 TTFT (ms)</span>
+            <input aria-label="4090 p95 TTFT ms" name="t" type="number" step="any" min="0" value="760" required>
+            <input aria-label="5090 p95 TTFT ms" name="u" type="number" step="any" min="0" value="530" required>
+          </div>
+          <label for="slo" class="row">Latency limit <output for="slo" id="limit"></output></label>
+          <input id="slo" type="range" min="100" max="3000" step="10" value="1000" name="slo">
+        </form>
+        <div class="viz" aria-live="polite">
+          <div class="row"><h2>Lowest eligible cost</h2><span class="tag">USD / 1M OUTPUT TOKENS</span></div>
+          <strong id="winner"></strong>
+          <div class="cost"><span>RTX 4090</span><div><div id="barA"></div></div><b id="costA"></b></div>
+          <div class="cost"><span>RTX 5090</span><div><div id="barB"></div></div><b id="costB"></b></div>
+          <p id="parity" class="explain"></p>
+        </div>
+      </div>
+      <p class="note">Only cards meeting the p95 time-to-first-text limit qualify. Window costs omit startup and idle time. The sample values are hypothetical.</p>
+    </section>
+    <footer>PrefixAtlas <span>·</span> Offline calculations <span>·</span> No telemetry</footer>
+  </main>
+</body>
+</html>

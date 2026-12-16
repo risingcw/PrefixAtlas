@@ -1,0 +1,5 @@
+model,documents,host,repeat,case,arm,rate_4090,rate_5090,tps_4090,tps_5090,p95_ms_4090,p95_ms_5090,parity_5090_usd_h,lower_cost_under_1s
+SYNTHETIC,4,1,1,in8192-c16-p6of8,base,0.40,0.70,100,155,760,530,0.62,4090
+SYNTHETIC,4,1,1,in8192-c16-p6of8,cache,0.40,0.70,120,240,640,360,0.80,5090
+SYNTHETIC,4,1,2,in8192-c16-p6of8,base,0.40,0.70,100,175,760,530,0.70,tie
+SYNTHETIC,4,1,2,in8192-c16-p6of8,cache,0.40,0.70,120,210,640,360,0.70,tie
