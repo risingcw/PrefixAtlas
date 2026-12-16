@@ -26,6 +26,12 @@ Each cell uses one common prefix. A SHAKE-256 stream generates fixed-length toke
 
 Random token IDs isolate prefill and cache behavior. They cannot measure answer quality or represent a production traffic mix. Every fixed-concurrency worker requests new work immediately after a response. This closed-loop test does not model a fixed arrival rate.
 
+## Optional classroom experiment
+
+The primary design holds the number of documents fixed. The [classroom profile](RUNBOOK.md#classroom-replay) holds the shared portion at 75% and varies the number of distinct readings instead. Each reading has an independent deterministic prefix. The generator assigns requests round-robin and preserves suffixes across all five partitions. Model hashes, repeat seeds and document counts must agree within a cross-GPU pair.
+
+The [offline audit](native/README.md) considers the first 16 rows at once. The serving experiment schedules 512 rows through a pool of 16 workers. A later wave can reuse earlier readings, even in the 16-document condition. Report cache counters, throughput and latency separately from the analytical storage estimate. Optional classroom runs do not count toward the primary matrix.
+
 ## Analytical memory baseline
 
 The [8B configuration](https://huggingface.co/Qwen/Qwen3-8B-AWQ/blob/main/config.json) has 36 layers and the [14B configuration](https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/main/config.json) has 40. Both use eight KV heads of width 128. At two bytes per element, each token occupies 144 KiB or 160 KiB of raw KV data, respectively.

@@ -9,7 +9,7 @@ import struct
 MODELS = {n: f"Qwen/Qwen3-{n}B-AWQ" for n in (8, 14)}
 LAYERS = {8: 36, 14: 40}
 RATES = {"RTX 4090": 0.40, "RTX 5090": 0.70}
-TARGETS = {"lium": ("RTX 4090", "RTX 5090"), "aws": ("L40S",), "azure": ("A100",)}
+TARGETS = {"lium": ("RTX 4090", "RTX 5090"), "aws": ("L40S",), "azure": ("A100",), "gcp": ("A100",)}
 MODES = ("off", "on")
 MAX_SECONDS = 900
 OUTPUT = 64
@@ -32,6 +32,8 @@ class Case:
 
 
 def cases(profile):
+    if profile == "classroom":
+        return [Case(8192, 16, 6)]
     if profile == "smoke":
         return [Case(1024, 2, 6)]
     if profile not in ("pilot", "full", "extension"):
@@ -62,20 +64,23 @@ def tokens(key, count):
     return [1024 + x for x in struct.unpack(f"<{count}H", raw)]
 
 
-def prompts(case, seed, count):
-    """One common prefix. Unique first suffix token even in the zero-share arm."""
+def prompts(case, seed, count, documents=1):
+    """Cycle through document prefixes. Preserve each unique suffix across scenarios."""
     if not 1 <= count <= 4096 or not 0 <= case.shared < case.length:
         raise ValueError("Invalid request count or prefix")
     key = f"atlas-v1/{seed}/{case.key}"
-    prefix = tokens(key, case.shared)
+    if not 1 <= documents <= min(16, count):
+        raise ValueError("Document count must be in 1..min(16, requests)")
+    prefixes = [tokens(key if i == 0 else f"{key}/doc/{i}", case.shared)
+                for i in range(documents)]
     # Suffix markers occupy a disjoint range of ordinary Qwen vocabulary IDs.
     for i in range(count):
-        yield prefix + [68000 + i] + tokens(f"{key}/{i}", case.length - case.shared - 1)
+        yield prefixes[i % documents] + [68000 + i] + tokens(f"{key}/{i}", case.length - case.shared - 1)
 
 
-def bodies(case, seed, count, model):
+def bodies(case, seed, count, model, documents=1):
     result, digest = [], hashlib.sha256()
-    for prompt in prompts(case, seed, count):
+    for prompt in prompts(case, seed, count, documents):
         payload = dict(model=MODELS[model], prompt=prompt, max_tokens=OUTPUT, temperature=0,
                        ignore_eos=True, stream=True, stream_options={"include_usage": True},
                        add_special_tokens=False)

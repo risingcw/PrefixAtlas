@@ -46,7 +46,9 @@ def main(argv=None):
     price.add_argument("base_tps", type=positive)
     price.add_argument("other_tps", type=positive)
     run = cmd.add_parser("run", help="start local vLLM on an existing Linux GPU host")
-    run.add_argument("--profile", choices=("smoke", "pilot", "extension", "full"), default="smoke")
+    run.add_argument("--profile", choices=("smoke", "pilot", "extension", "full", "classroom"), default="smoke")
+    run.add_argument("--documents", type=int, choices=(1, 2, 4, 8, 16), default=1,
+                     help="round-robin document count for the classroom profile")
     run.add_argument("--provider", choices=TARGETS, required=True)
     run.add_argument("--model", type=int, choices=MODELS, required=True)
     run.add_argument("--revision", type=revision, required=True)

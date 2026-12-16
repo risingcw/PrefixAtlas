@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 458" width="1120" height="458" role="img" aria-labelledby="title desc">
+<title id="title">How many different books are open?</title>
+<desc id="desc">Raw prompt KV storage for sixteen synthetic Qwen3-14B requests. Teal bars represent unique suffixes. Blue bars represent one cached prefix per document. Values are analytical.</desc>
+<rect width="1120" height="458" rx="16" fill="#f2f6fa"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" fill="#13283a">
+<text x="42" y="54" font-size="29" font-weight="bold">How many different books are open?</text>
+<text x="42" y="88" font-size="18" fill="#486175">16 readers   /   8,192 tokens each   /   Qwen3-14B   /   ideal sharing</text>
+<rect x="42" y="117" width="18" height="15" rx="3" fill="#0e8879"/>
+<text x="69" y="131" font-size="16">Individual questions</text>
+<rect x="304" y="117" width="18" height="15" rx="3" fill="#5273c8"/>
+<text x="332" y="131" font-size="16">Distinct document prefixes</text>
+<text x="1075" y="131" font-size="16" text-anchor="end" fill="#486175">Prompt KV only</text>
+<text x="42" y="181" font-size="18">1 document</text>
+<rect x="196" y="160" width="732" height="27" fill="#dfe7f0"/>
+<rect x="196" y="160" width="183" height="27" fill="#0e8879"/>
+<rect x="379" y="160" width="34.3125" height="27" fill="#5273c8"/>
+<text x="1075" y="181" font-size="18" font-weight="bold" text-anchor="end">5.94 GiB</text>
+<text x="42" y="229" font-size="18">2 documents</text>
+<rect x="196" y="208" width="732" height="27" fill="#dfe7f0"/>
+<rect x="196" y="208" width="183" height="27" fill="#0e8879"/>
+<rect x="379" y="208" width="68.625" height="27" fill="#5273c8"/>
+<text x="1075" y="229" font-size="18" font-weight="bold" text-anchor="end">6.88 GiB</text>
+<text x="42" y="277" font-size="18">4 documents</text>
+<rect x="196" y="256" width="732" height="27" fill="#dfe7f0"/>
+<rect x="196" y="256" width="183" height="27" fill="#0e8879"/>
+<rect x="379" y="256" width="137.25" height="27" fill="#5273c8"/>
+<text x="1075" y="277" font-size="18" font-weight="bold" text-anchor="end">8.75 GiB</text>
+<text x="42" y="325" font-size="18">8 documents</text>
+<rect x="196" y="304" width="732" height="27" fill="#dfe7f0"/>
+<rect x="196" y="304" width="183" height="27" fill="#0e8879"/>
+<rect x="379" y="304" width="274.5" height="27" fill="#5273c8"/>
+<text x="1075" y="325" font-size="18" font-weight="bold" text-anchor="end">12.50 GiB</text>
+<text x="42" y="373" font-size="18">16 documents</text>
+<rect x="196" y="352" width="732" height="27" fill="#dfe7f0"/>
+<rect x="196" y="352" width="183" height="27" fill="#0e8879"/>
+<rect x="379" y="352" width="549" height="27" fill="#5273c8"/>
+<text x="1075" y="373" font-size="18" font-weight="bold" text-anchor="end">20.00 GiB</text>
+<text x="42" y="427" fill="#486175" font-size="16">Analytical estimate   ·   6,144 document tokens and 2,048 unique tokens per request   ·   FP16 KV</text>
+</g></svg>

@@ -78,8 +78,8 @@ def summarize(rows, target, seconds, hourly):
                 mean_cached_tokens=sum(cached)/len(cached) if cached and len(cached)==len(good) else None)
 
 
-async def measure(client, case, seed, count, model, rate, timeout=MAX_SECONDS):
-    payloads, fingerprint = bodies(case, seed, count, model)
+async def measure(client, case, seed, count, model, rate, timeout=MAX_SECONDS, documents=1):
+    payloads, fingerprint = bodies(case, seed, count, model, documents)
     # A different seed primes kernels without deliberately planting a cache hit.
     warm = bodies(case, f"warm-{seed}", 1, model)[0][0]
     check = await asyncio.wait_for(request(client, warm, case.length, -1), 180)
@@ -174,6 +174,9 @@ def suite_for(profile, host, repeat):
 async def run(args):
     if args.profile == "pilot" and (args.host > 2 or args.repeat != 1):
         raise ValueError("Pilot covers hosts 1 and 2, repeat 1 only")
+    documents = getattr(args, "documents", 1)
+    if documents != 1 and args.profile != "classroom":
+        raise ValueError("Multiple documents require the classroom profile")
     version = importlib.metadata.version("vllm")
     if version != "0.16.0":
         raise ValueError("Use the vLLM version pinned in requirements-gpu.txt")
@@ -182,7 +185,7 @@ async def run(args):
     folder.mkdir(parents=True, exist_ok=False)
     count = 8 if args.profile == "smoke" else 512
     order = MODES if (args.host + args.repeat) % 2 == 0 else MODES[::-1]
-    meta = dict(schema=1, provider=args.provider, host=args.host, repeat=args.repeat,
+    meta = dict(schema=1, documents=documents, provider=args.provider, host=args.host, repeat=args.repeat,
                 model=MODELS[args.model], revision=args.revision, hourly=args.hourly,
                 profile=args.profile, vllm=version, started=utc(), order=order, **hardware)
     dump(folder / "metadata.json", meta)
@@ -200,7 +203,8 @@ async def run(args):
                 await ready(client, proc, meta["model"])
                 for case in suite:
                     print(mode, case.key, flush=True)
-                    result = await measure(client, case, args.repeat, count, args.model, args.hourly)
+                    result = await measure(client, case, args.repeat, count, args.model,
+                                           args.hourly, documents=documents)
                     record = dict(**meta, mode=mode, command=cmd, case=case.key, finished=utc(), **result)
                     dump(folder / f"{case.key}-{mode}.json", record)
                     if not record["valid"]:
@@ -213,13 +217,15 @@ async def run(args):
 def compare(off, on):
     fields = ("schema", "model", "revision", "profile", "sha256", "case", "target",
               "host", "provider", "gpu", "memory_mib", "driver", "vllm", "repeat", "hourly", "started")
+    if off.get("documents", 1) != on.get("documents", 1):
+        raise ValueError("Unmatched document counts")
     if (off["mode"], on["mode"]) != MODES or any(off[k] != on[k] for k in fields):
         raise ValueError("Unmatched runs")
     if not off["valid"] or not on["valid"]:
         raise ValueError("Incomplete pair")
     if off["mean_cached_tokens"] not in (0, None):
         raise ValueError("Unexpected cache hits in baseline")
-    return dict(case=on["case"], sha256=on["sha256"], base_tps=off["output_tps"],
+    return dict(case=on["case"], documents=on.get("documents", 1), sha256=on["sha256"], base_tps=off["output_tps"],
                 cache_tps=on["output_tps"], base_p95_ms=off["p95_ttft_ms"],
                 cache_p95_ms=on["p95_ttft_ms"], cache_usd_per_million=on["usd_per_million"],
                 cost_change_pct=100*(on["usd_per_million"]/off["usd_per_million"]-1),
@@ -247,6 +253,8 @@ def cross(left, right):
     if any(meta["provider"] != "lium" or gpu not in meta["gpu"]
            for gpu, meta in zip(("RTX 4090", "RTX 5090"), (a, b))):
         raise ValueError("Expected a Lium 4090 and 5090, in order")
+    if a.get("documents", 1) != b.get("documents", 1):
+        raise ValueError("Unmatched document counts")
     if any(a[k] != b[k] for k in ("revision", "profile", "repeat", "model", "vllm", "host")):
         raise ValueError("Unmatched cross-GPU configuration")
     pairs = []
@@ -260,7 +268,7 @@ def cross(left, right):
                 best = "tie" if math.isclose(b["hourly"], limit) else ("5090" if b["hourly"] < limit else "4090")
             else:
                 best = "4090" if feasible[0] else ("5090" if feasible[1] else "neither")
-            pairs.append(dict(model=a["model"], host=a["host"], repeat=a["repeat"], case=x["case"],
+            pairs.append(dict(model=a["model"], documents=a.get("documents", 1), host=a["host"], repeat=a["repeat"], case=x["case"],
                               arm=arm, rate_4090=a["hourly"], rate_5090=b["hourly"],
                               tps_4090=x[arm+"_tps"], tps_5090=y[arm+"_tps"],
                               p95_ms_4090=x[arm+"_p95_ms"], p95_ms_5090=y[arm+"_p95_ms"],

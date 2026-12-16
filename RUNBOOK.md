@@ -60,18 +60,33 @@ Run `extension` after a successful pilot. For host slots 1–2 at repeat 1, it o
 
 **End billing.** Confirm deletion or expiry in the Lium dashboard. Stopping the Python program only stops the benchmark. Record actual charges, preserve failures and keep server logs private. See the [billing FAQ](https://docs.lium.io/pod-users/faq).
 
-## AWS and Azure
+## Classroom replay
 
-For optional replication on an existing Linux VM, use an [AWS EC2 g6e.2xlarge](https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html) with one L40S, or an [Azure Standard_NC24ads_A100_v4](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/nca100v4-series) with one A100. Region and quota availability vary. Use Docker with NVIDIA Container Toolkit and enough storage for the [vLLM image](https://docs.vllm.ai/en/latest/deployment/docker/) and model. Set `MODEL`, `REVISION` and `HOURLY` as above, using the VM's actual total hourly cost.
+The optional classroom profile reuses the synthetic token generator from the CPU audit. Every request contains an 8,192-token prompt and 64 output tokens. Set `--documents` to 1, 2, 4, 8 or 16. Requests cycle through the chosen document prefixes while retaining the same per-request suffix. Use the same model hash and repeat seed across comparisons.
+
+```bash
+python prefixatlas.py run --provider lium --model "$MODEL" --revision "$REVISION" \
+  --hourly "$HOURLY" --profile classroom --documents 4 --host 1 --repeat 1 \
+  --out runs/classroom-4
+python prefixatlas.py report runs/classroom-4
+```
+
+The script runs one cache-off and one cache-on cell for a given document count. Both have 16 workers and 512 requests. Their combined measurement windows are capped at 30 minutes plus startup, warmup and teardown. Each extra document setting requires another batch. Use a separate budget for these optional runs. The primary pilot and full grid always use one shared document per cell.
+
+## AWS, Azure and Google Cloud
+
+For optional replication on an existing Linux VM, use an [AWS EC2 g6e.2xlarge](https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html) with one L40S, an [Azure Standard_NC24ads_A100_v4](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/nca100v4-series) with one A100, or a [Google Compute Engine a2-highgpu-1g](https://docs.cloud.google.com/compute/docs/accelerator-optimized-machines) with one 40 GB A100. Region and quota availability vary. Use Docker with NVIDIA Container Toolkit and enough storage for the [vLLM image](https://docs.vllm.ai/en/latest/deployment/docker/) and model. Set `MODEL`, `REVISION` and `HOURLY` as above, using the VM's actual total hourly cost.
 
 ```bash
 bash cloud.sh aws preview
 bash cloud.sh azure preview
+bash cloud.sh gcp preview
+PROFILE=classroom DOCUMENTS=4 bash cloud.sh gcp preview
 ```
 
-Choose the command for the current host and replace `preview` with `run` to launch the smoke test. Set `PROFILE=pilot` for a longer replication batch on host slot 1. The launcher mounts the project read-only, writes to `runs/` and stores public weights in a Docker volume named `prefixatlas-hf`. It publishes no ports. Use `report` for these batches. The RTX-only `cross` command deliberately rejects them.
+Choose the command for the current host and replace `preview` with `run` to launch the smoke test. Set `PROFILE=pilot` for a longer replication batch on host slot 1. For the classroom profile, pass `PROFILE=classroom DOCUMENTS=4` to the run command as well. The launcher mounts the project read-only, writes to `runs/` and stores public weights in a Docker volume named `prefixatlas-hf`. It publishes no ports. Use `report` for these batches. The RTX-only `cross` command deliberately rejects them.
 
-No AWS or Azure API keys are needed by the launcher. It does not provision or deallocate resources. Review the VM, disk and storage charges in the relevant cloud console when finished. These external replications are optional and outside the Lium budget.
+No AWS, Azure or Google Cloud API keys are needed by the launcher. It does not provision or deallocate resources. Review the VM, disk and storage charges in the relevant cloud console when finished. These external replications are optional and outside the Lium budget.
 
 ## Release checklist
 
