@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 352" width="1120" height="352" role="img" aria-labelledby="title desc">
+  <title id="title">PrefixAtlas — Qwen3 prompt KV memory</title>
+  <desc id="desc">Analytical prompt-only KV storage for Qwen3 14B with 16 simultaneous 8192-token inputs. Independent allocation uses 20 GiB. Ideal sharing of a 75 percent prefix uses 5.94 GiB. No GPU measurements.</desc>
+  <defs>
+    <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#8ca7c4" opacity=".15"/></pattern>
+    <pattern id="ticks" width="24" height="32" patternUnits="userSpaceOnUse" x="600"><rect width="2" height="32" fill="#0b1727" opacity=".45"/></pattern>
+    <linearGradient id="bg"><stop stop-color="#0a1626"/><stop offset="1" stop-color="#0d2133"/></linearGradient>
+  </defs>
+  <rect width="1120" height="352" rx="18" fill="url(#bg)"/>
+  <rect x="530" y="1" width="588" height="350" fill="url(#grid)"/>
+  <path d="M540 44V308" stroke="#30465d"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif">
+    <g transform="translate(46 46)" stroke-width="6" stroke-linecap="round" fill="none">
+      <path d="M0 10H21Q30 10 30 1H51M21 10H51M21 10Q30 10 30 20H51" stroke="#60e4c2"/>
+    </g>
+    <g font-family="DejaVu Sans Mono,monospace" font-size="15" letter-spacing="2" fill="#82eaca">
+      <text x="118" y="62">LLM SYSTEMS  /  01</text>
+      <text x="600" y="62">PROMPT KV  ·  ANALYTICAL ESTIMATE</text>
+    </g>
+    <text x="42" y="153" font-size="69" font-weight="bold" letter-spacing="-4" fill="#f6fcff">Prefix<tspan fill="#64e2c0">Atlas</tspan></text>
+    <text x="46" y="201" font-size="24" fill="#cfdded">When does prefix reuse change</text>
+    <text x="46" y="235" font-size="24" fill="#cfdded">which GPU costs less?</text>
+    <text x="46" y="305" font-size="17" fill="#93adc8">Lium   /   RTX 4090   +   RTX 5090</text>
+    <g fill="#d7e6f4" font-size="18">
+      <text x="600" y="114">Independent prompts</text><text x="1060" y="114" text-anchor="end" font-weight="bold">20.00 GiB</text>
+      <text x="600" y="209">75% shared prefix</text><text x="1060" y="209" text-anchor="end" fill="#64e2c0" font-weight="bold">5.94 GiB</text>
+    </g>
+    <rect x="600" y="131" width="460" height="26" rx="3" fill="#9eafed"/>
+    <rect x="600" y="226" width="460" height="26" rx="3" fill="#253c50"/>
+    <rect x="600" y="226" width="136.5625" height="26" rx="3" fill="#64e2c0"/>
+    <text x="600" y="305" font-size="16" fill="#a7bfd4">Qwen3-14B   /   16 × 8,192 tokens   /   FP16 KV</text>
+  </g>
+</svg>
