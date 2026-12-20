@@ -217,6 +217,6 @@ Include the Git revision, model hash, anonymous host slot and exact workload dig
 
 ### Funding and attribution
 
-PrefixAtlas is an independent open-source project by [risingcw](https://github.com/risingcw). We are seeking GPU time for the paired RTX study. If [Lium](https://lium.io/) provides compute, this README, the published tables and each funded release will identify the supported runs and link to Lium.
+PrefixAtlas is an independent open-source project by [risingcw](https://github.com/risingcw). We are seeking GPU time for the paired RTX study. [BENCHMARKS.md](BENCHMARKS.md) summarizes the measurements already reproduced on CPU, the eviction-cliff prediction they make, and the smallest GPU run that would validate it. If [Lium](https://lium.io/) provides compute, this README, the published tables and each funded release will identify the supported runs and link to Lium.
 
 The [PrefixAtlas logo](assets/brand/prefixatlas.png) folds repeated pages into a single P. Project code is available under the [MIT license](LICENSE). [Provider icons and attribution](assets/providers/README.md) are documented separately.
