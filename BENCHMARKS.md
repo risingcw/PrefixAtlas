@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/brand/prefixatlas.png" width="96" alt="PrefixAtlas logo">
+</p>
+
 # Benchmark status and sponsor evidence
 
 This page collects what PrefixAtlas has already measured, what remains
@@ -35,6 +39,8 @@ blocks (`python3 reuse.py --check`):
 | 8 | 5,120 | 37.50% | 11.25 GiB | 12.50 GiB |
 | 16 | 8,192 | 0% | 18.00 GiB | 20.00 GiB |
 
+![Analytical KV footprint by document count](assets/benchmark-kv-footprint.png)
+
 The same counts are produced independently by the Python, C11, and
 C++17 implementations, and the CUDA verifier compiles for Ampere, Ada,
 and Blackwell. The Python test suite passes (28 tests, 3 skipped where
@@ -53,6 +59,8 @@ Replaying the 16 prompts round-robin through a 2,048-block cache
 | 4 | 56.25% |
 | 8 | 0% |
 | 16 | 0% |
+
+![LRU hit rate collapsing between four and eight documents](assets/benchmark-eviction-cliff.png)
 
 The drop from 56.25% to 0% between four and eight documents is the
 central prediction to test on real hardware: once the working set
@@ -115,6 +123,8 @@ We are applying for **800 sponsored RTX 5090 GPU-hours** — the complete
 | Measurement: 2,880 cells (3 prompt lengths × 5 shared fractions × 4 concurrency levels × 2 cache modes × 4 host slots × 3 repeat seeds × 2 models), each capped at 512 requests or 15 minutes | 720 |
 | Setup, warmup, teardown, and retries | 80 |
 | **Total request** | **800** |
+
+![Breakdown of the 800 sponsored RTX 5090 GPU-hours](assets/benchmark-request-800h.png)
 
 At the study's $0.70/h rate cap this is a $560 ceiling for the 5090
 arm; the matching 4090 arm (another 800 hours, $320 ceiling) is
