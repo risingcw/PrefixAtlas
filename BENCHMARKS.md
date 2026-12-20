@@ -103,14 +103,35 @@ One host, one card, under two GPU-hours:
 | 8 | off | | | | |
 | 8 | on | | | | |
 
-## What sponsorship unlocks, in order
+## The request: 800 RTX 5090 GPU-hours
 
-1. **Pilot (80 GPU-hours, $44 ceiling):** 288 measured cells across
-   both cards and both models; first rental-threshold table.
-2. **Full study (1,600 GPU-hours, $880 ceiling):** 5,760 cells, three
-   repeat seeds, four host slots per card; publish per-host CSVs and
-   how often the cheaper card changes across repeats.
+We are applying for **800 sponsored RTX 5090 GPU-hours** — the complete
+5090 arm of the full study. The budget arithmetic is computed by
+`python3 prefixatlas.py plan` and detailed in
+[METHODS.md](METHODS.md#compute-plan):
+
+| Use | GPU-hours |
+| --- | ---: |
+| Measurement: 2,880 cells (3 prompt lengths × 5 shared fractions × 4 concurrency levels × 2 cache modes × 4 host slots × 3 repeat seeds × 2 models), each capped at 512 requests or 15 minutes | 720 |
+| Setup, warmup, teardown, and retries | 80 |
+| **Total request** | **800** |
+
+At the study's $0.70/h rate cap this is a $560 ceiling for the 5090
+arm; the matching 4090 arm (another 800 hours, $320 ceiling) is
+budgeted separately. A smaller first tranche also works: the pilot is
+40 RTX 5090 hours within an 80-hour, $44 two-card ceiling, and its
+results would be published before any expansion.
+
+### What the sponsor gets
+
+- A public, reproducible answer to a rental question every small AI
+  team faces, measured on the sponsor's hardware, with the sponsor
+  identified in the README, BENCHMARKS.md, and each funded release.
+- Per-host CSVs, raw per-request timings, workload SHA-256 digests,
+  pinned model revisions, and server flags for every cell — including
+  negative results.
+- Actual billed hours published against the ceilings above, and a
+  revised estimate before any follow-on request.
 
 Every sponsored run will be identified as such in the README and
-release notes, with actual billed hours published against the ceilings
-above.
+release notes.

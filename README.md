@@ -13,6 +13,7 @@
   <a href="#quickstart"><b>Quickstart</b></a> ·
   <a href="web/README.md"><b>Offline lab</b></a> ·
   <a href="RUNBOOK.md"><b>GPU guide</b></a> ·
+  <a href="BENCHMARKS.md"><b>Benchmarks</b></a> ·
   <a href="METHODS.md"><b>Methods</b></a> ·
   <a href="CONTRIBUTING.md"><b>Contribute</b></a> ·
   <a href="docs/README.zh-CN.md"><b>简体中文</b></a>
@@ -43,6 +44,8 @@ python3 analysis/summarize.py examples/synthetic-cross.csv
 ```
 
 > **What is verified?** The CPU suite checks the block counts, cache simulation, pricing logic and reporting code. The CUDA verifier compiled for Ampere, Ada and Blackwell. GPU execution and live rental comparisons are pending. The lab's price examples are illustrative.
+
+> **Sponsored compute request.** We are applying for **800 RTX 5090 GPU-hours** to run the full paired study on Lium. The measurements already reproduced on CPU, the eviction-cliff prediction they make (56.25% cache hit rate at four documents collapsing to 0% at eight), and exactly how the 800 hours would be spent are summarized in **[BENCHMARKS.md](BENCHMARKS.md)**.
 
 ## Cloud deployment targets
 
