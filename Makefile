@@ -27,7 +27,7 @@ check: all
 check-cuda: cuda
 	$(PYTHON) reuse.py --backend cuda --check
 
-.PHONY: check-go check-web verify
+.PHONY: check-go check-web verify benchmark
 check-go: | build
 	cd tools/cachetrace && go test ./...
 	cd tools/cachetrace && go run . > ../../build/cachetrace.csv
@@ -40,3 +40,6 @@ verify: check check-go check-web
 	$(PYTHON) prefixatlas.py kv > build/kv-estimates.csv
 	diff -u kv-estimates.csv build/kv-estimates.csv
 	$(PYTHON) -c 'from draw_snapshot import chart, ROOT; import sys; sys.exit(int(chart() != (ROOT/"assets/classroom.svg").read_text()))'
+
+benchmark:
+	$(PYTHON) benchmark.py --mode all

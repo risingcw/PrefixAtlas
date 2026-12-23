@@ -1,0 +1,246 @@
+{
+  "kind": "gpu-dry-run",
+  "measured_on": "mock",
+  "note": "Deterministic mock of the vLLM harness contract (digests, cell schema, reporting shape). Timings are placeholders and must not be quoted. Real run: python prefixatlas.py run --provider lium --profile smoke --model 8 --revision <sha> --hourly <usd/h> --host 1 --repeat 1 --out runs/smoke",
+  "profile": "smoke",
+  "cells": [
+    {
+      "schema": 1,
+      "mock": true,
+      "measured_on": "mock",
+      "provider": "lium",
+      "profile": "smoke",
+      "model": "Qwen/Qwen3-8B-AWQ",
+      "mode": "off",
+      "case": "in1024-c2-p6of8",
+      "sha256": "78ef3bb3e9b71e6bc6d042eb8973a36a282c5d21c55d56382b66c8a8e881518a",
+      "target": 8,
+      "completed": 8,
+      "failures": 0,
+      "unfinished": 0,
+      "valid": true,
+      "rows": [
+        {
+          "index": 0,
+          "ttft_ms": 125.0,
+          "elapsed_ms": 1025.0,
+          "output": 64,
+          "cached": 0,
+          "mock": true
+        },
+        {
+          "index": 1,
+          "ttft_ms": 108.0,
+          "elapsed_ms": 1008.0,
+          "output": 64,
+          "cached": 0,
+          "mock": true
+        },
+        {
+          "index": 2,
+          "ttft_ms": 102.0,
+          "elapsed_ms": 1002.0,
+          "output": 64,
+          "cached": 0,
+          "mock": true
+        },
+        {
+          "index": 3,
+          "ttft_ms": 145.0,
+          "elapsed_ms": 1045.0,
+          "output": 64,
+          "cached": 0,
+          "mock": true
+        },
+        {
+          "index": 4,
+          "ttft_ms": 124.0,
+          "elapsed_ms": 1024.0,
+          "output": 64,
+          "cached": 0,
+          "mock": true
+        },
+        {
+          "index": 5,
+          "ttft_ms": 100.0,
+          "elapsed_ms": 1000.0,
+          "output": 64,
+          "cached": 0,
+          "mock": true
+        },
+        {
+          "index": 6,
+          "ttft_ms": 105.0,
+          "elapsed_ms": 1005.0,
+          "output": 64,
+          "cached": 0,
+          "mock": true
+        },
+        {
+          "index": 7,
+          "ttft_ms": 106.0,
+          "elapsed_ms": 1006.0,
+          "output": 64,
+          "cached": 0,
+          "mock": true
+        }
+      ],
+      "note": "MOCK dry-run placeholder timings; not measured on any GPU."
+    },
+    {
+      "schema": 1,
+      "mock": true,
+      "measured_on": "mock",
+      "provider": "lium",
+      "profile": "smoke",
+      "model": "Qwen/Qwen3-8B-AWQ",
+      "mode": "on",
+      "case": "in1024-c2-p6of8",
+      "sha256": "78ef3bb3e9b71e6bc6d042eb8973a36a282c5d21c55d56382b66c8a8e881518a",
+      "target": 8,
+      "completed": 8,
+      "failures": 0,
+      "unfinished": 0,
+      "valid": true,
+      "rows": [
+        {
+          "index": 0,
+          "ttft_ms": 140.0,
+          "elapsed_ms": 1040.0,
+          "output": 64,
+          "cached": 768,
+          "mock": true
+        },
+        {
+          "index": 1,
+          "ttft_ms": 141.0,
+          "elapsed_ms": 1041.0,
+          "output": 64,
+          "cached": 768,
+          "mock": true
+        },
+        {
+          "index": 2,
+          "ttft_ms": 107.0,
+          "elapsed_ms": 1007.0,
+          "output": 64,
+          "cached": 768,
+          "mock": true
+        },
+        {
+          "index": 3,
+          "ttft_ms": 139.0,
+          "elapsed_ms": 1039.0,
+          "output": 64,
+          "cached": 768,
+          "mock": true
+        },
+        {
+          "index": 4,
+          "ttft_ms": 133.0,
+          "elapsed_ms": 1033.0,
+          "output": 64,
+          "cached": 768,
+          "mock": true
+        },
+        {
+          "index": 5,
+          "ttft_ms": 119.0,
+          "elapsed_ms": 1019.0,
+          "output": 64,
+          "cached": 768,
+          "mock": true
+        },
+        {
+          "index": 6,
+          "ttft_ms": 110.0,
+          "elapsed_ms": 1010.0,
+          "output": 64,
+          "cached": 768,
+          "mock": true
+        },
+        {
+          "index": 7,
+          "ttft_ms": 143.0,
+          "elapsed_ms": 1043.0,
+          "output": 64,
+          "cached": 768,
+          "mock": true
+        }
+      ],
+      "note": "MOCK dry-run placeholder timings; not measured on any GPU."
+    }
+  ],
+  "matrices": {
+    "grant": {
+      "profile": "grant",
+      "gpu": "RTX 5090",
+      "primary_model": "Qwen/Qwen3-8B-AWQ",
+      "extension_model": "Qwen3-14B-AWQ (follow-on extension, not in this request)",
+      "prompt_lengths": 3,
+      "shared_fractions": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        0.875
+      ],
+      "concurrency": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "cache_modes": [
+        "off",
+        "on"
+      ],
+      "host_slots_per_gpu": 3,
+      "repeat_seeds": 3,
+      "cells": 1080,
+      "cells_per_gpu_type": 1080,
+      "per_cell_cap": {
+        "requests": 512,
+        "seconds": 900
+      },
+      "measurement_hours": 270,
+      "overhead_hours": 30,
+      "total_hours": 300,
+      "metrics": [
+        "ttft_ms",
+        "tpot_ms",
+        "output_tokens_per_s",
+        "prefix_cache_hit_rate",
+        "evictions",
+        "raw per-request timings (published)"
+      ]
+    }
+  },
+  "environment": {
+    "generated_at": "2026-12-23T04:49:50.303516+00:00",
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "git": {
+      "commit": "e744e196c27b792d0fc7d508d0b6562708b571f5",
+      "dirty": true
+    },
+    "seed": 1,
+    "parameters": {
+      "mode": "all",
+      "documents": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "capacities": [
+        1024,
+        2048,
+        4096,
+        8192
+      ]
+    }
+  }
+}

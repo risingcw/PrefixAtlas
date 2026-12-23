@@ -38,14 +38,21 @@
 ```bash
 git clone https://github.com/risingcw/PrefixAtlas.git
 cd PrefixAtlas
+python3 benchmark.py --mode all   # regenerates every published CPU number into results/
 python3 reuse.py --check
 python3 prefixatlas.py parity 0.40 100 175
 python3 analysis/summarize.py examples/synthetic-cross.csv
 ```
 
+`benchmark.py` writes timestamped raw JSON + Markdown summary under
+`results/` with environment provenance. CPU analytical/simulation
+results are labelled as such; the GPU dry-run is a deterministic mock
+of the vLLM harness and its timings are placeholders, never quoted as
+measurements.
+
 > **What is verified?** The CPU suite checks the block counts, cache simulation, pricing logic and reporting code. The CUDA verifier compiled for Ampere, Ada and Blackwell. GPU execution and live rental comparisons are pending. The lab's price examples are illustrative.
 
-> **Sponsored compute request.** We are applying for **800 RTX 5090 GPU-hours** to run the full paired study on Lium. The measurements already reproduced on CPU, the eviction-cliff prediction they make (56.25% cache hit rate at four documents collapsing to 0% at eight), and exactly how the 800 hours would be spent are summarized in **[BENCHMARKS.md](BENCHMARKS.md)**.
+> **Sponsored compute request.** We are applying to Lium for **300 RTX 5090 GPU-hours** of GPU serving measurement (270 measurement hours = 1,080 vLLM cells capped at 512 requests or 15 minutes, plus 30 setup/warmup/retry hours). The measurements already reproduced on CPU (`python3 benchmark.py --mode all`), the eviction-cliff prediction they make (56.25% cache hit rate at four documents collapsing to 0% at eight), the GPU metrics to be measured (TTFT, TPOT, throughput, prefix-cache hit rate, eviction behavior), and the success criteria are summarized in **[BENCHMARKS.md](BENCHMARKS.md)**.
 
 ## Cloud deployment targets
 
@@ -188,25 +195,33 @@ The first 16 requests reproduce the four-group snapshot. The serving experiment 
 
 The equations can count shared blocks. They cannot reveal queueing, kernel behavior, preemption or the latency penalty of exhausting a smaller card’s KV pool. The primary study pairs **[Qwen3-8B-AWQ](https://huggingface.co/Qwen/Qwen3-8B-AWQ)** and **[Qwen3-14B-AWQ](https://huggingface.co/Qwen/Qwen3-14B-AWQ)** on Lium's 24 GB RTX 4090 and 32 GB RTX 5090. Several independent hosts help separate a GPU effect from an unusually fast or slow machine.
 
-| Primary study | Pilot | Full study including pilot |
-| --- | ---: | ---: |
-| Prompt lengths | 3 | 3 |
-| Shared-prefix fractions | 3 | 5 |
-| Concurrency settings | 2 | 4 |
-| Cache modes | 2 | 2 |
-| Host slots per card | 2 | 4 |
-| Repeat seeds | 1 | 3 |
-| Measured cells across both cards and models | 288 | 5,760 |
-| Maximum GPU-hours including setup | 80 | 1,600 |
-| Proposed spending ceiling | $44 | $880 |
+| GPU measurement matrix (this request) | Value |
+| --- | ---: |
+| Prompt lengths | 3 |
+| Shared-prefix fractions | 5 (0/25/50/75/87.5%) |
+| Concurrency settings | 4 (1/4/8/16) |
+| Cache modes | 2 (prefix caching off/on) |
+| Host slots | 3 |
+| Repeat seeds | 3 |
+| Primary model | 1 (Qwen3-8B-AWQ; Qwen3-14B-AWQ is a follow-on extension) |
+| Measured cells on RTX 5090 | 1,080 |
+| GPU-hours requested (270 measurement + 30 setup/retry) | 300 |
+| Ceiling at $0.70/h rate cap | $210 |
 
-A cell ends after 512 requests or 15 minutes, whichever comes first. The full ceiling covers 720 measurement hours and 80 setup or retry hours **per GPU type**. The proposed rates cap the 4090 at $0.40/h and the 5090 at $0.70/h. We will publish actual pilot costs and revise the remaining estimate before expanding. The optional classroom sweep and external cloud replications sit outside this primary grid.
+A cell ends after 512 requests or 15 minutes, whichever comes first,
+so 1,080 cells cap measurement at 270 hours. Every cell records TTFT,
+TPOT, throughput, prefix-cache hit rate and eviction behavior, and the
+raw per-request timings are published. GPU serving numbers do not
+exist yet — measuring them is what the requested hours buy. A matching
+RTX 4090 arm for the rental comparison is budgeted separately. The
+optional classroom sweep and external cloud replications sit outside
+this grid.
 
 [Read the complete protocol](METHODS.md) · [Review the budget arithmetic](design.py) · [Inspect 120 analytical estimates](kv-estimates.csv)
 
 ## What we plan to publish
 
-1. **Pilot report.** Document model loading, throughput, latency, failures and actual billed hours on the first two host pairs.
+1. **GPU measurement report.** Document model loading, TTFT/TPOT, throughput, prefix-cache hit rates, eviction behavior, failures and actual billed hours across the 1,080-cell matrix.
 2. **Rental thresholds.** Publish per-host CSVs, the settings where neither card meets the latency goal, and how frequently the preferred GPU changes across repeats.
 3. **Replication package.** Release sanitized timings, workload hashes, model revisions and commands. Include negative results and explain which conclusions depend on synthetic traffic.
 
@@ -220,6 +235,8 @@ Include the Git revision, model hash, anonymous host slot and exact workload dig
 
 ### Funding and attribution
 
-PrefixAtlas is an independent open-source project by [risingcw](https://github.com/risingcw). We are seeking GPU time for the paired RTX study. [BENCHMARKS.md](BENCHMARKS.md) summarizes the measurements already reproduced on CPU, the eviction-cliff prediction they make, and the smallest GPU run that would validate it. If [Lium](https://lium.io/) provides compute, this README, the published tables and each funded release will identify the supported runs and link to Lium.
+PrefixAtlas is an independent open-source project by [risingcw](https://github.com/risingcw). We are seeking 300 RTX 5090 GPU-hours from Lium for GPU serving measurement (1,080 vLLM cells; see [BENCHMARKS.md](BENCHMARKS.md)), which summarizes the measurements already reproduced on CPU, the eviction-cliff prediction they make, the GPU metrics to be measured, and the success criteria.
+
+**Sponsor credit.** If [Lium](https://lium.io/) grants GPU hours, Lium will be credited as compute sponsor in this README, in BENCHMARKS.md, in the release notes of every release containing sponsored results, and in the published results archive (with actual sponsored hours consumed stated against the ceiling), plus a public X post announcing the GPU measurement results. Raw per-request timings, workload digests and actual usage will be published openly, including negative results. No sponsorship or endorsement is claimed before a grant is awarded.
 
 The [PrefixAtlas logo](assets/brand/prefixatlas.png) folds repeated pages into a single P. Project code is available under the [MIT license](LICENSE). [Provider icons and attribution](assets/providers/README.md) are documented separately.

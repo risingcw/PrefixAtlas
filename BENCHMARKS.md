@@ -26,6 +26,23 @@ All numbers below were reproduced from a clean clone with the commands
 shown. No GPU, cloud account, or third-party package beyond
 `requirements.txt` is needed.
 
+**One command regenerates every number on this page** and writes the raw
+data with environment provenance (Python version, platform, git commit,
+seed, parameters) to `results/`:
+
+```bash
+python3 benchmark.py --mode all   # CPU measurements + GPU harness dry-run
+```
+
+That produces `results/<timestamp>-cpu.json` (raw data) and
+`results/<timestamp>-cpu.md` (summary tables), plus a
+`gpu-dry-run` pair that exercises the vLLM harness contract with a
+deterministic mock. **CPU results and GPU results are kept strictly
+separate:** everything in this section is analytical/simulation output
+computed on CPU; mock dry-run timings are placeholders and are never
+quoted; real serving throughput and latency are unmeasured until the
+sponsored GPU run below runs.
+
 ### Analytical block counts and KV footprint
 
 16 requests, 8,192-token prompts, 6,144-token shared reading, 16-token
@@ -43,7 +60,7 @@ blocks (`python3 reuse.py --check`):
 
 The same counts are produced independently by the Python, C11, and
 C++17 implementations, and the CUDA verifier compiles for Ampere, Ada,
-and Blackwell. The Python test suite passes (28 tests, 3 skipped where
+and Blackwell. The Python test suite passes (34 tests, 3 skipped where
 optional backends are absent): `python3 -m unittest`.
 
 ### Eviction cliff (exact LRU simulation)
@@ -70,9 +87,9 @@ exceeds the cache, reuse collapses instead of degrading gradually.
 
 `python3 prefixatlas.py parity 0.40 100 175` → a 5090 rented at
 $0.70/h must deliver 1.75× the output throughput of a 4090 at $0.40/h
-to match cost per token. The pilot and full-study budgets are computed
-by `python3 prefixatlas.py plan` (pilot ceiling $44 / 80 GPU-hours;
-full ceiling $880 / 1,600 GPU-hours).
+to match cost per token. The grant budget below is computed by
+`python3 benchmark.py` (300 RTX 5090 GPU-hours, $210 ceiling at the
+$0.70/h rate cap).
 
 ## Not yet measured
 
@@ -111,26 +128,64 @@ One host, one card, under two GPU-hours:
 | 8 | off | | | | |
 | 8 | on | | | | |
 
-## The request: 800 RTX 5090 GPU-hours
+## The request: 300 RTX 5090 GPU-hours of GPU measurement
 
-We are applying for **800 sponsored RTX 5090 GPU-hours** — the complete
-5090 arm of the full study. The budget arithmetic is computed by
-`python3 prefixatlas.py plan` and detailed in
-[METHODS.md](METHODS.md#compute-plan):
+We are applying to Lium for **300 sponsored RTX 5090 GPU-hours** in a
+single award, spent entirely on GPU serving measurement under vLLM
+(Qwen3-8B-AWQ primary model; Qwen3-14B-AWQ is a follow-on extension
+outside this request). Credit is expected to expire 90 days after
+issue; the schedule finishes inside that window (smoke and first cells
+in week 1, full matrix by day 75). The arithmetic is computed by
+`python3 benchmark.py` (`cell_matrix("grant")`), not hand-typed.
 
 | Use | GPU-hours |
 | --- | ---: |
-| Measurement: 2,880 cells (3 prompt lengths × 5 shared fractions × 4 concurrency levels × 2 cache modes × 4 host slots × 3 repeat seeds × 2 models), each capped at 512 requests or 15 minutes | 720 |
-| Setup, warmup, teardown, and retries | 80 |
-| **Total request** | **800** |
+| Measurement: 1,080 cells, each capped at 512 requests or 15 minutes | 270 |
+| Setup, warmup, teardown, and retries | 30 |
+| **Total request** | **300** |
 
-![Breakdown of the 800 sponsored RTX 5090 GPU-hours](assets/benchmark-request-800h.png)
+Cell matrix: 3 prompt lengths × 5 shared fractions (0/25/50/75/87.5%)
+× 4 concurrency levels (1/4/8/16) × 2 cache modes (prefix caching
+off/on) × 3 host slots × 3 repeat seeds × 1 primary model
+= **1,080 cells**; 1,080 × 15-minute cap = 270 measurement hours.
+At the study's $0.70/h rate cap this is a $210 ceiling. A matching
+RTX 4090 arm for the rental comparison is budgeted separately and is
+not part of this request.
 
-At the study's $0.70/h rate cap this is a $560 ceiling for the 5090
-arm; the matching 4090 arm (another 800 hours, $320 ceiling) is
-budgeted separately. A smaller first tranche also works: the pilot is
-40 RTX 5090 hours within an 80-hour, $44 two-card ceiling, and its
-results would be published before any expansion.
+### GPU metrics measured in every cell
+
+- **TTFT** (time to first token): p50/p95 per cell, from streamed
+  responses.
+- **TPOT** (time per output token) and end-to-end latency.
+- **Throughput**: output tokens/s and completed requests/s at each
+  concurrency level.
+- **Prefix cache hit rate**: vLLM cached-token counters vs prompt
+  tokens, cache off vs on — the direct test of the predicted
+  56.25% → 0% eviction cliff.
+- **Eviction behavior**: cache occupancy/evictions across the
+  shared-fraction sweep, locating where reuse collapses under real
+  scheduling and preemption.
+- **Raw per-request timings** for every cell, published openly with
+  workload SHA-256 digests, pinned model revision, and server flags —
+  including negative results.
+
+None of these GPU numbers exist yet: GPU serving is **unmeasured**
+today, and the dry-run mock timings in `results/` are placeholders
+that must not be quoted. Measuring them is exactly what the 300 hours
+buy.
+
+### Success criteria
+
+1. Smoke batch passes on all three host slots: model loads, streaming
+   and cached-token counters verified, workload digests match the
+   dry-run.
+2. At least 90% of the 1,080 cells complete validly (512 validated
+   responses or a clean 15-minute cap) with failures itemized.
+3. The classroom pair (4 vs 8 documents, cache off/on) is measured and
+   published whether or not the predicted 56.25% → 0% cliff appears.
+4. Actual billed hours and cost are published against the 300-hour
+   ceiling, with per-cell TTFT/TPOT/throughput/hit-rate tables and
+   the raw per-request timings.
 
 ### What the sponsor gets
 
@@ -140,8 +195,26 @@ results would be published before any expansion.
 - Per-host CSVs, raw per-request timings, workload SHA-256 digests,
   pinned model revisions, and server flags for every cell — including
   negative results.
-- Actual billed hours published against the ceilings above, and a
-  revised estimate before any follow-on request.
+- Actual billed hours published against the 300-hour ceiling.
 
 Every sponsored run will be identified as such in the README and
 release notes.
+
+## Sponsor credit (public_credit commitment)
+
+If Lium grants GPU hours, PrefixAtlas will publicly credit Lium as the
+compute sponsor in all of the following, for every funded run:
+
+- the README funding section and this page, naming Lium and linking to
+  https://lium.io/;
+- each GitHub release that contains sponsored results, in the release
+  notes;
+- the published results tables and raw-data archive, which will state
+  the actual sponsored hours consumed against the ceiling above;
+- a public post (X) announcing the GPU measurement results and
+  thanking Lium, once the results are published.
+
+Raw per-request timings, workload digests, model revisions, server
+flags, and actual usage will be published openly, including negative
+results. No sponsorship or endorsement is claimed before a grant is
+actually awarded.

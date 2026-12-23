@@ -1,0 +1,345 @@
+{
+  "kind": "cpu",
+  "measured_on": "cpu",
+  "note": "Analytical KV model + exact LRU simulation + cost arithmetic, computed on CPU at run time. No GPU was used; serving throughput/latency remain unmeasured until the sponsored GPU run.",
+  "kv_footprint": {
+    "rows": [
+      {
+        "documents": 1,
+        "requests": 16,
+        "prompt_tokens": 8192,
+        "document_tokens": 6144,
+        "block_size": 16,
+        "blocks": 8192,
+        "distinct": 2432,
+        "reused": 5760,
+        "saved_pct": 70.3125,
+        "kv_8b_gib": 5.34375,
+        "kv_14b_gib": 5.9375
+      },
+      {
+        "documents": 2,
+        "requests": 16,
+        "prompt_tokens": 8192,
+        "document_tokens": 6144,
+        "block_size": 16,
+        "blocks": 8192,
+        "distinct": 2816,
+        "reused": 5376,
+        "saved_pct": 65.625,
+        "kv_8b_gib": 6.1875,
+        "kv_14b_gib": 6.875
+      },
+      {
+        "documents": 4,
+        "requests": 16,
+        "prompt_tokens": 8192,
+        "document_tokens": 6144,
+        "block_size": 16,
+        "blocks": 8192,
+        "distinct": 3584,
+        "reused": 4608,
+        "saved_pct": 56.25,
+        "kv_8b_gib": 7.875,
+        "kv_14b_gib": 8.75
+      },
+      {
+        "documents": 8,
+        "requests": 16,
+        "prompt_tokens": 8192,
+        "document_tokens": 6144,
+        "block_size": 16,
+        "blocks": 8192,
+        "distinct": 5120,
+        "reused": 3072,
+        "saved_pct": 37.5,
+        "kv_8b_gib": 11.25,
+        "kv_14b_gib": 12.5
+      },
+      {
+        "documents": 16,
+        "requests": 16,
+        "prompt_tokens": 8192,
+        "document_tokens": 6144,
+        "block_size": 16,
+        "blocks": 8192,
+        "distinct": 8192,
+        "reused": 0,
+        "saved_pct": 0.0,
+        "kv_8b_gib": 18.0,
+        "kv_14b_gib": 20.0
+      }
+    ],
+    "timing": {
+      "repeats": 5,
+      "median_ms": 60.093,
+      "min_ms": 58.403,
+      "max_ms": 65.91
+    }
+  },
+  "lru_eviction": {
+    "rows": [
+      {
+        "documents": 1,
+        "requests": 16,
+        "capacity_blocks": 1024,
+        "hits": 5760,
+        "misses": 2432,
+        "evictions": 1408,
+        "hit_pct": 70.3125
+      },
+      {
+        "documents": 2,
+        "requests": 16,
+        "capacity_blocks": 1024,
+        "hits": 5376,
+        "misses": 2816,
+        "evictions": 1792,
+        "hit_pct": 65.625
+      },
+      {
+        "documents": 4,
+        "requests": 16,
+        "capacity_blocks": 1024,
+        "hits": 0,
+        "misses": 8192,
+        "evictions": 7168,
+        "hit_pct": 0.0
+      },
+      {
+        "documents": 8,
+        "requests": 16,
+        "capacity_blocks": 1024,
+        "hits": 0,
+        "misses": 8192,
+        "evictions": 7168,
+        "hit_pct": 0.0
+      },
+      {
+        "documents": 16,
+        "requests": 16,
+        "capacity_blocks": 1024,
+        "hits": 0,
+        "misses": 8192,
+        "evictions": 7168,
+        "hit_pct": 0.0
+      },
+      {
+        "documents": 1,
+        "requests": 16,
+        "capacity_blocks": 2048,
+        "hits": 5760,
+        "misses": 2432,
+        "evictions": 384,
+        "hit_pct": 70.3125
+      },
+      {
+        "documents": 2,
+        "requests": 16,
+        "capacity_blocks": 2048,
+        "hits": 5376,
+        "misses": 2816,
+        "evictions": 768,
+        "hit_pct": 65.625
+      },
+      {
+        "documents": 4,
+        "requests": 16,
+        "capacity_blocks": 2048,
+        "hits": 4608,
+        "misses": 3584,
+        "evictions": 1536,
+        "hit_pct": 56.25
+      },
+      {
+        "documents": 8,
+        "requests": 16,
+        "capacity_blocks": 2048,
+        "hits": 0,
+        "misses": 8192,
+        "evictions": 6144,
+        "hit_pct": 0.0
+      },
+      {
+        "documents": 16,
+        "requests": 16,
+        "capacity_blocks": 2048,
+        "hits": 0,
+        "misses": 8192,
+        "evictions": 6144,
+        "hit_pct": 0.0
+      },
+      {
+        "documents": 1,
+        "requests": 16,
+        "capacity_blocks": 4096,
+        "hits": 5760,
+        "misses": 2432,
+        "evictions": 0,
+        "hit_pct": 70.3125
+      },
+      {
+        "documents": 2,
+        "requests": 16,
+        "capacity_blocks": 4096,
+        "hits": 5376,
+        "misses": 2816,
+        "evictions": 0,
+        "hit_pct": 65.625
+      },
+      {
+        "documents": 4,
+        "requests": 16,
+        "capacity_blocks": 4096,
+        "hits": 4608,
+        "misses": 3584,
+        "evictions": 0,
+        "hit_pct": 56.25
+      },
+      {
+        "documents": 8,
+        "requests": 16,
+        "capacity_blocks": 4096,
+        "hits": 3072,
+        "misses": 5120,
+        "evictions": 1024,
+        "hit_pct": 37.5
+      },
+      {
+        "documents": 16,
+        "requests": 16,
+        "capacity_blocks": 4096,
+        "hits": 0,
+        "misses": 8192,
+        "evictions": 4096,
+        "hit_pct": 0.0
+      },
+      {
+        "documents": 1,
+        "requests": 16,
+        "capacity_blocks": 8192,
+        "hits": 5760,
+        "misses": 2432,
+        "evictions": 0,
+        "hit_pct": 70.3125
+      },
+      {
+        "documents": 2,
+        "requests": 16,
+        "capacity_blocks": 8192,
+        "hits": 5376,
+        "misses": 2816,
+        "evictions": 0,
+        "hit_pct": 65.625
+      },
+      {
+        "documents": 4,
+        "requests": 16,
+        "capacity_blocks": 8192,
+        "hits": 4608,
+        "misses": 3584,
+        "evictions": 0,
+        "hit_pct": 56.25
+      },
+      {
+        "documents": 8,
+        "requests": 16,
+        "capacity_blocks": 8192,
+        "hits": 3072,
+        "misses": 5120,
+        "evictions": 0,
+        "hit_pct": 37.5
+      },
+      {
+        "documents": 16,
+        "requests": 16,
+        "capacity_blocks": 8192,
+        "hits": 0,
+        "misses": 8192,
+        "evictions": 0,
+        "hit_pct": 0.0
+      }
+    ],
+    "timing": {
+      "repeats": 5,
+      "median_ms": 52.861,
+      "min_ms": 52.461,
+      "max_ms": 53.581
+    }
+  },
+  "cost_model": {
+    "parity_example": {
+      "base_gpu": "RTX 4090",
+      "base_usd_h": 0.4,
+      "base_tps": 100,
+      "other_gpu": "RTX 5090",
+      "other_tps": 175,
+      "breakeven_usd_h": 0.7
+    },
+    "grant": {
+      "gpu": "RTX 5090",
+      "total_hours": 300,
+      "measurement_hours": 270,
+      "overhead_hours": 30,
+      "prompt_lengths": 3,
+      "shared_fractions": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        0.875
+      ],
+      "concurrency": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "cache_modes": 2,
+      "host_slots": 3,
+      "repeat_seeds": 3,
+      "primary_models": 1,
+      "extension_model": "Qwen3-14B-AWQ (follow-on extension, not in this request)",
+      "per_cell_cap": {
+        "requests": 512,
+        "seconds": 900
+      },
+      "cells": 1080
+    },
+    "request": {
+      "grant_5090_hours": 300,
+      "measurement_hours": 270,
+      "overhead_hours": 30,
+      "cells": 1080,
+      "rate_cap_usd_h": 0.7,
+      "ceiling_usd": 210.0
+    }
+  },
+  "environment": {
+    "generated_at": "2026-12-23T04:49:50.226080+00:00",
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "git": {
+      "commit": "e744e196c27b792d0fc7d508d0b6562708b571f5",
+      "dirty": true
+    },
+    "seed": 1,
+    "parameters": {
+      "mode": "all",
+      "documents": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "capacities": [
+        1024,
+        2048,
+        4096,
+        8192
+      ]
+    }
+  }
+}
