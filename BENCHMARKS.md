@@ -218,3 +218,5 @@ Raw per-request timings, workload digests, model revisions, server
 flags, and actual usage will be published openly, including negative
 results. No sponsorship or endorsement is claimed before a grant is
 actually awarded.
+
+**GPU smoke test (2026-12-23):** a tiny real-GPU job already ran end to end on a rented **RTX 5090 32 GB** — YOLO26n on COCO8, 3 epochs, **15 s, $0.01 billed**, mAP50-95 0.659. It proves GPU allocation/metering, not vLLM serving; details in [results/gpu-smoke-2026-12-23.md](results/gpu-smoke-2026-12-23.md).

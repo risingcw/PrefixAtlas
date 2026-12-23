@@ -53,6 +53,9 @@ are placeholders, never quoted as measurements. Closing that gap is
 exactly what the sponsored hours are for. Full evidence, success
 criteria and sponsor-credit commitment: **[BENCHMARKS.md](BENCHMARKS.md)**.
 
+
+**GPU smoke test (2026-12-23):** a tiny real-GPU job already ran end to end on a rented **RTX 5090 32 GB** — YOLO26n on COCO8, 3 epochs, **15 s, $0.01 billed**, mAP50-95 0.659. It proves GPU allocation/metering, not vLLM serving; details in [results/gpu-smoke-2026-12-23.md](results/gpu-smoke-2026-12-23.md).
+
 ## Quickstart
 
 **In a browser** · [Download the source ZIP](https://github.com/risingcw/PrefixAtlas/archive/refs/heads/main.zip), extract it and open `web/index.html`. Try changing the number of documents from four to eight. Then double the cache capacity. Switch to **GPU pricing** to test an hourly quote against a latency limit.
