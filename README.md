@@ -54,7 +54,14 @@ exactly what the sponsored hours are for. Full evidence, success
 criteria and sponsor-credit commitment: **[BENCHMARKS.md](BENCHMARKS.md)**.
 
 
-**GPU smoke test (2026-12-23):** a tiny real-GPU job already ran end to end on a rented **RTX 5090 32 GB** — YOLO26n on COCO8, 3 epochs, **15 s, $0.01 billed**, mAP50-95 0.659. It proves GPU allocation/metering, not vLLM serving; details in [results/gpu-smoke-2026-12-23.md](results/gpu-smoke-2026-12-23.md).
+**Paired GPU benchmark (2026-12-23):** the same job (YOLO26m, COCO8,
+50 epochs) already ran end to end on two rented GPUs — **RTX 5090:
+43 s, $0.02 billed** vs **H100 SXM: 1 m 2 s, $0.07 billed**, identical
+mAP50 0.832. The consumer card was 1.44x faster and 3.5x cheaper on
+this small overhead-bound job — the rental-economics question this
+project asks, measured on real paired hardware. It proves GPU
+allocation/metering and paired comparison, not vLLM serving; details
+in [results/gpu-smoke-2026-12-23.md](results/gpu-smoke-2026-12-23.md).
 
 ## Quickstart
 
