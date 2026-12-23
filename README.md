@@ -29,6 +29,30 @@
 
 [![Interactive cache lab with 16 readers and four document groups](assets/cache-lab.png)](web/README.md)
 
+## Sponsored GPU measurement request
+
+We are applying to [Lium](https://lium.io/) for **300 RTX 5090 GPU-hours**
+of GPU serving measurement. The request is structured as:
+
+| Part | Hours | What it covers |
+| --- | ---: | --- |
+| Measurement | **270** | **1,080 vLLM cells** = 3 prompt lengths x 5 shared fractions (0/25/50/75/87.5%) x 4 concurrency levels (1/4/8/16) x 2 cache modes (prefix caching off/on) x 3 host slots x 3 repeat seeds x 1 primary model (Qwen3-8B-AWQ); each cell capped at 512 requests or 15 minutes |
+| Setup / warmup / retry | **30** | Pod setup, model download, warmup, teardown and failed-cell retries |
+| **Total** | **300** | **$210 ceiling** at our $0.70/h rate cap, scheduled inside the 90-day credit window |
+
+Every cell measures **TTFT (p50/p95), TPOT, throughput (output tok/s,
+req/s), prefix-cache hit rate, and eviction behavior**, and the **raw
+per-request timings are published openly** with workload digests, pinned
+model revisions and server flags — including negative results.
+
+Status today: **34 tests pass**; every published CPU number is real and
+reproducible with one command (`python3 benchmark.py --mode all`, raw
+data in `results/`); **no GPU serving number is claimed yet** — the GPU
+harness is validated in a deterministic dry-run/mock mode whose timings
+are placeholders, never quoted as measurements. Closing that gap is
+exactly what the sponsored hours are for. Full evidence, success
+criteria and sponsor-credit commitment: **[BENCHMARKS.md](BENCHMARKS.md)**.
+
 ## Quickstart
 
 **In a browser** · [Download the source ZIP](https://github.com/risingcw/PrefixAtlas/archive/refs/heads/main.zip), extract it and open `web/index.html`. Try changing the number of documents from four to eight. Then double the cache capacity. Switch to **GPU pricing** to test an hourly quote against a latency limit.
@@ -51,8 +75,6 @@ of the vLLM harness and its timings are placeholders, never quoted as
 measurements.
 
 > **What is verified?** The CPU suite checks the block counts, cache simulation, pricing logic and reporting code. The CUDA verifier compiled for Ampere, Ada and Blackwell. GPU execution and live rental comparisons are pending. The lab's price examples are illustrative.
-
-> **Sponsored compute request.** We are applying to Lium for **300 RTX 5090 GPU-hours** of GPU serving measurement (270 measurement hours = 1,080 vLLM cells capped at 512 requests or 15 minutes, plus 30 setup/warmup/retry hours). The measurements already reproduced on CPU (`python3 benchmark.py --mode all`), the eviction-cliff prediction they make (56.25% cache hit rate at four documents collapsing to 0% at eight), the GPU metrics to be measured (TTFT, TPOT, throughput, prefix-cache hit rate, eviction behavior), and the success criteria are summarized in **[BENCHMARKS.md](BENCHMARKS.md)**.
 
 ## Cloud deployment targets
 
